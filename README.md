@@ -7,7 +7,7 @@ fresh server **without sudo** — binaries go to `~/.local/bin`, Neovim itself t
 ## Install
 
 ```sh
-git clone git@github.com:VikramRangarajan/nvimcfg.git ~/.config/nvim
+git clone git@github.com:VikramRangarajan/nvim.git ~/.config/nvim
 cd ~/.config/nvim
 bash download.sh
 ```
