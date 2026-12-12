@@ -39,26 +39,6 @@ return {
 			git = {
 				ignore = false,
 			},
-			on_attach = function(bufnr)
-				api.config.mappings.default_on_attach(bufnr)
-
-				local function send_node()
-					local node = api.tree.get_node_under_cursor()
-					if not node then
-						require("config.remote").send(nil)
-						return
-					end
-					require("config.remote").send(node.absolute_path)
-				end
-
-				vim.keymap.set("n", "<leader>rd", send_node, {
-					buffer = bufnr,
-					noremap = true,
-					silent = true,
-					nowait = true,
-					desc = "nvim-tree: send file to local machine",
-				})
-			end,
 		})
 
 		vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Toggle file explorer" })

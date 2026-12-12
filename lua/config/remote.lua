@@ -118,6 +118,22 @@ function M.doctor()
 	vim.notify(table.concat(lines, "\n"), ok and vim.log.levels.INFO or vim.log.levels.WARN)
 end
 
+-- Works from anywhere: in the tree it uses the node under the cursor, otherwise
+-- the current buffer's file. A tree-only mapping was invisible everywhere else,
+-- where `<leader>r` silently fell through to Vim's replace-char command.
+function M.send_current()
+	if vim.bo.filetype == "NvimTree" then
+		local ok, api = pcall(require, "nvim-tree.api")
+		if ok then
+			local node = api.tree.get_node_under_cursor()
+			return M.send(node and node.absolute_path)
+		end
+	end
+	return M.send(vim.api.nvim_buf_get_name(0))
+end
+
+vim.keymap.set({ "n", "x" }, "<leader>rd", M.send_current, { desc = "Send file to local machine" })
+
 vim.api.nvim_create_user_command("RemoteOpen", function()
 	M.send(vim.api.nvim_buf_get_name(0))
 end, { desc = "Send the current file to the local machine" })
