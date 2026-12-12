@@ -43,6 +43,13 @@ if ! ~/.local/bin/nvim --version >/dev/null 2>&1; then
     echo "Pin an older NVIM_VERSION or build from source."
 fi
 
+# Install Ghostty's terminfo so TERM=xterm-ghostty works on this host (no sudo)
+script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
+if command -v tic >/dev/null 2>&1 && [ -f "$script_dir/terminfo/xterm-ghostty.src" ]; then
+    tic -x -o "$HOME/.terminfo" "$script_dir/terminfo/xterm-ghostty.src" 2>/dev/null \
+        && echo "installed xterm-ghostty terminfo"
+fi
+
 # Install lazygit
 download https://github.com/jesseduffield/lazygit/releases/download/v0.59.0/lazygit_0.59.0_linux_x86_64.tar.gz lazygit.tar.gz
 mkdir -p lazygit_stuff
