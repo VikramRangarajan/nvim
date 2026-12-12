@@ -4,21 +4,19 @@ return {
 		"williamboman/mason-lspconfig.nvim",
 	},
 	config = function()
-		-- import mason
-		local mason = require("mason")
+		require("mason").setup()
 
-		-- import mason-lspconfig
-		local mason_lspconfig = require("mason-lspconfig")
-
-		-- enable mason and configure icons
-		mason.setup()
-
-		mason_lspconfig.setup({
+		require("mason-lspconfig").setup({
 			ensure_installed = {
 				"clangd",
-				"pyrefly",
-				"rust_analyzer",
 				"lua_ls",
+				"pyrefly",
+				"texlab",
+				"vtsls",
+				"rust_analyzer",
+			},
+			automatic_enable = {
+				exclude = { "rust_analyzer", "stylua" },
 			},
 		})
 	end,
