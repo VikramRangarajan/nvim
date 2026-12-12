@@ -60,35 +60,50 @@ tar -xzf ripgrep.tar.gz -C ripgrep_stuff/
 mv ripgrep_stuff/ripgrep-15.1.0-x86_64-unknown-linux-musl/rg ~/.local/bin
 rm -r ripgrep*
 
-# Install tree-sitter CLI (nvim-treesitter builds parsers with it)
+# Install tree-sitter CLI (nvim-treesitter builds parsers with it).
 case "$(uname -m)" in
     x86_64|amd64) TS_ARCH=x64 ;;
     aarch64|arm64) TS_ARCH=arm64 ;;
     *) echo "Unsupported architecture: $(uname -m)"; exit 1 ;;
 esac
-TS_VERSION=v0.27.2
-download "https://github.com/tree-sitter/tree-sitter/releases/download/${TS_VERSION}/tree-sitter-cli-linux-${TS_ARCH}.zip" tree-sitter-cli.zip
-mkdir tree-sitter_stuff
-if command -v unzip >/dev/null 2>&1; then
-    unzip -oq tree-sitter-cli.zip -d tree-sitter_stuff
-elif command -v python3 >/dev/null 2>&1; then
-    python3 -m zipfile -e tree-sitter-cli.zip tree-sitter_stuff
+
+# 0.26+ prebuilt binaries need glibc >= 2.39; older distros (RHEL 9, Ubuntu
+# 22.04) get 0.25.10 instead, which needs 2.34 and still drives nvim-treesitter.
+glibc_minor=$(ldd --version 2>/dev/null | head -1 | grep -oE '[0-9]+\.[0-9]+$' | cut -d. -f2)
+if [ -z "${glibc_minor:-}" ] || [ "$glibc_minor" -lt 39 ]; then
+    TS_VERSION=v0.25.10
+    download "https://github.com/tree-sitter/tree-sitter/releases/download/${TS_VERSION}/tree-sitter-linux-${TS_ARCH}.gz" tree-sitter.gz
+    gunzip -c tree-sitter.gz >~/.local/bin/tree-sitter
+    rm -f tree-sitter.gz
 else
-    tar -xf tree-sitter-cli.zip -C tree-sitter_stuff
+    TS_VERSION=v0.27.2
+    download "https://github.com/tree-sitter/tree-sitter/releases/download/${TS_VERSION}/tree-sitter-cli-linux-${TS_ARCH}.zip" tree-sitter-cli.zip
+    mkdir -p tree-sitter_stuff
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -oq tree-sitter-cli.zip -d tree-sitter_stuff
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -m zipfile -e tree-sitter-cli.zip tree-sitter_stuff
+    else
+        tar -xf tree-sitter-cli.zip -C tree-sitter_stuff
+    fi
+    mv tree-sitter_stuff/tree-sitter ~/.local/bin
+    rm -rf tree-sitter-cli.zip tree-sitter_stuff
 fi
-mv tree-sitter_stuff/tree-sitter ~/.local/bin
 chmod u+x ~/.local/bin/tree-sitter
-rm -rf tree-sitter-cli.zip tree-sitter_stuff
+
+if ! ~/.local/bin/tree-sitter --version >/dev/null 2>&1; then
+    echo "tree-sitter ${TS_VERSION} cannot run on this system (glibc too old, or musl)."
+fi
 
 # Install plugins, then parsers (parsers need a C compiler)
 export PATH="$HOME/.local/bin:$PATH"
 nvim --headless "+Lazy! sync" +qa
 
-if command -v cc >/dev/null 2>&1 || command -v gcc >/dev/null 2>&1 || command -v clang >/dev/null 2>&1; then
+if ~/.local/bin/tree-sitter --version >/dev/null 2>&1 && { command -v cc >/dev/null 2>&1 || command -v gcc >/dev/null 2>&1 || command -v clang >/dev/null 2>&1; }; then
     nvim --headless -c "lua require('nvim-treesitter').install({'lua','vim','vimdoc','c','query','python','javascript'}):wait(600000)" +qa
 else
-    echo "No C compiler found; skipping treesitter parsers."
-    echo "Install gcc/build-essential and run: nvim -c 'lua require(\"nvim-treesitter\").install():wait()'"
+    echo "Skipping treesitter parsers (need a working tree-sitter CLI + C compiler)."
+    echo "Neovim still works; it falls back to plain syntax highlighting."
 fi
 
 # Install formatters (mason's ensure_installed only covers LSP servers).

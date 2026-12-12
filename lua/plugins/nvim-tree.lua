@@ -44,9 +44,11 @@ return {
 
 				local function send_node()
 					local node = api.tree.get_node_under_cursor()
-					if node then
-						require("config.remote").send(node.absolute_path)
+					if not node then
+						require("config.remote").send(nil)
+						return
 					end
+					require("config.remote").send(node.absolute_path)
 				end
 
 				vim.keymap.set("n", "<leader>rd", send_node, {

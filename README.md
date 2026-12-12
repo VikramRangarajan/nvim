@@ -24,7 +24,7 @@ this setup before.
 | Tool | Pin | Why |
 | --- | --- | --- |
 | Neovim | `v0.13.0` (`NVIM_VERSION`) | `nightly` silently moved from 0.12-dev to 0.14-dev |
-| tree-sitter CLI | `v0.27.2` (`TS_VERSION`) | the rewritten nvim-treesitter needs >= 0.26.1 |
+| tree-sitter CLI | `v0.27.2`, or `v0.25.10` when glibc < 2.39 | 0.26+ prebuilt binaries need glibc 2.39; 0.25.10 needs 2.34 and still drives nvim-treesitter |
 
 To bump Neovim, change `NVIM_VERSION`, then check the config still starts
 cleanly before committing:
