@@ -33,6 +33,30 @@ cleanly before committing:
 nvim --headless -c 'qa' && echo ok
 ```
 
+## Local helpers
+
+`bin/rv-recv` is the receiver that lets Neovim on a remote host push a file back
+over the SSH connection (`<leader>rd` in the tree, `:RemoteOpen` elsewhere).
+It runs on the machine you sit at, not on the server:
+
+```sh
+ln -sf ~/.config/nvim/bin/rv-recv ~/.local/bin/rv-recv
+```
+
+Requires one line in `~/.ssh/config` (the receiver is started by `LocalCommand`):
+
+```
+Host * !github.com
+    RemoteForward 9400 127.0.0.1:9400
+    PermitLocalCommand yes
+    LocalCommand ~/.local/bin/rv-recv --ensure
+```
+
+Files arrive in `~/.cache/rv/<host>/<path>`. Diagnose with `:RemoteDoctor`.
+
+`terminfo/xterm-ghostty.src` is Ghostty's terminal description, installed on
+servers by `download.sh` so `TERM=xterm-ghostty` works over SSH.
+
 ## Requirements
 
 - `curl` **or** `wget` — the script uses whichever is present (Alpine's busybox

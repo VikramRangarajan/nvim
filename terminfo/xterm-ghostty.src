@@ -1,3 +1,8 @@
+# Ghostty's terminal description, in terminfo source form (output of
+# `infocmp -x xterm-ghostty`). Compile it into an entry with:
+#   tic -x -o ~/.terminfo xterm-ghostty.src
+# Needed because servers have no entry for TERM=xterm-ghostty, which makes
+# clear/less/tmux fail with "'xterm-ghostty': unknown terminal type".
 #	Reconstructed via infocmp from file: /Applications/Ghostty.app/Contents/Resources/terminfo/./78/xterm-ghostty
 xterm-ghostty|ghostty|Ghostty,
 	am, bce, ccc, hs, km, mc5i, mir, msgr, npc, xenl, AX, Su, Tc, XT, fullkbd,
