@@ -3,6 +3,7 @@ return {
 	dependencies = "nvim-tree/nvim-web-devicons",
 	config = function()
 		local nvimtree = require("nvim-tree")
+		local api = require("nvim-tree.api")
 
 		vim.g.loaded_netrw = 1
 		vim.g.loaded_netrwPlugin = 1
@@ -38,10 +39,26 @@ return {
 			git = {
 				ignore = false,
 			},
+			on_attach = function(bufnr)
+				api.config.mappings.default_on_attach(bufnr)
+
+				local function send_node()
+					local node = api.tree.get_node_under_cursor()
+					if node then
+						require("config.remote").send(node.absolute_path)
+					end
+				end
+
+				vim.keymap.set("n", "<leader>rd", send_node, {
+					buffer = bufnr,
+					noremap = true,
+					silent = true,
+					nowait = true,
+					desc = "nvim-tree: send file to local machine",
+				})
+			end,
 		})
 
-		local keymap = vim.keymap
-
-		keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Toggle file explorer" })
+		vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Toggle file explorer" })
 	end,
 }
